@@ -29,19 +29,26 @@ terminal           = com.mitchellh.ghostty.desktop
 text/html          = firefox.desktop
 application/pdf    = org.gnome.Papers.desktop
 
-# --- media (gThumb was set but isn't installed -> imv, which is) -------
-image/jpeg         = imv.desktop
-image/png          = imv.desktop
-image/gif          = imv.desktop
+# --- media -------------------------------------------------------------
+image/jpeg         = org.gnome.gthumb.desktop
+image/png          = org.gnome.gthumb.desktop
+image/gif          = org.gnome.gthumb.desktop
+image/webp         = org.gnome.gthumb.desktop
+image/avif         = org.gnome.gthumb.desktop
+image/heif         = org.gnome.gthumb.desktop
 video/mp4          = mpv.desktop
 audio/mpeg         = mpv.desktop
 audio/flac         = mpv.desktop
 
 # --- text / code -------------------------------------------------------
-text/plain         = nvim.desktop
-text/markdown      = nvim.desktop
-application/json   = nvim.desktop
-application/xml    = nvim.desktop
+text/plain         = org.neovim.nvim.desktop
+text/markdown      = org.neovim.nvim.desktop
+application/json   = org.neovim.nvim.desktop
+application/xml    = org.neovim.nvim.desktop
+text/xml           = org.neovim.nvim.desktop
+text/x-python      = org.neovim.nvim.desktop
+ext:.sh            = org.neovim.nvim.desktop
+text/csv           = org.neovim.nvim.desktop
 
 # --- files / links -----------------------------------------------------
 inode/directory    = yazi.desktop
