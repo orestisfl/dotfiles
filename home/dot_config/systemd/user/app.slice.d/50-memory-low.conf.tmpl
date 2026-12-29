@@ -1,0 +1,5 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ with get . "lowApp" -}}
+# Memory of the desktop apps that the agents cannot push out. Works only while the parent slices set MemoryLow too.
+[Slice]
+MemoryLow={{ . }}
+{{- end }}{{ end }}

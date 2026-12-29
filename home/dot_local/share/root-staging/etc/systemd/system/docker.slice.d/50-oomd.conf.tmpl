@@ -1,0 +1,11 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ if hasKey . "dockerMax" -}}
+# Managed by chezmoi: ~/.local/share/root-staging → /etc/systemd/system/docker.slice.d/
+#
+# A drop-in and not docker.slice itself: a slice.d/10-oomd-per-slice-defaults.conf overrides the unit file.
+# systemd-oomd kills one container (its scope): under memory pressure the one with the most reclaim; when swap runs out
+# system-wide, the one using the most swap.
+[Slice]
+ManagedOOMMemoryPressure=kill
+ManagedOOMMemoryPressureLimit=40%
+ManagedOOMSwap=kill
+{{- end }}{{ end }}

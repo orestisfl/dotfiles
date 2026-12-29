@@ -1,0 +1,62 @@
+# Per-host resource limits.
+#   -.slice
+#   ├─ docker.slice              docker*: every container (daemon.json cgroup-parent)
+#   └─ user.slice ─ user-UID.slice
+#      ├─ session-N.scope        Xorg/i3
+#      └─ user@UID.service
+#         ├─ app.slice, session.slice
+#         ├─ terminal.slice      terminal*: ghostty tabs, the agents themselves
+#         └─ agents.slice        agents*: one scope per agent process, one cgroup per command
+#
+# Required: agentsHigh, agentsMax, agentsSwapMax, turboHigh, turboMax,
+#   terminalMax, terminalSwapMax.
+# Optional, each rendered only where set:
+#   terminalHigh               throttle the tabs before the hard cap
+#   docker{Max,SwapMax}        cap all containers; dockerHigh, dockerCPUWeight
+#   swap = "zram", zramMiB     compressed swap in RAM, zswap off
+#   low*, compositorCPUWeight  protect the desktop from the agents (below)
+#
+# low* (MemoryLow): what the desktop keeps however hard agents.slice presses.
+# cgroup2 is mounted with memory_recursiveprot, so a parent's protection that
+# its children do not claim is shared out by usage, agents.slice included: keep
+# each parent just above the sum of its children.
+#   lowSystem        system.slice
+#   lowUser          user.slice and user-UID.slice  >= lowUserManager + lowSessionScope
+#   lowSessionScope  session-N.scope
+#   lowUserManager   user@UID.service               >= lowApp + lowTerminal + lowSessionSlice
+#   lowApp, lowTerminal, lowSessionSlice
+
+[cgroups.giraffe]
+agentsHigh          = "11G"
+agentsMax           = "12G"
+agentsSwapMax       = "16G"
+turboHigh           = "14000M"
+turboMax            = "15000M"
+terminalHigh        = "10G"
+terminalMax         = "11G"
+terminalSwapMax     = "4G"
+lowSystem           = "512M"
+lowUser             = "7G"
+lowUserManager      = "6G"
+lowSessionScope     = "768M"
+lowApp              = "4G"
+lowTerminal         = "1536M"
+lowSessionSlice     = "256M"
+compositorCPUWeight = 10000
+
+[cgroups.carbon]
+agentsHigh          = "36G"
+agentsMax           = "40G"
+agentsSwapMax       = "12G"  # Bounded by zram
+turboHigh           = "44G"
+turboMax            = "48G"
+terminalMax         = "32G"
+terminalSwapMax     = "4G"
+# A container cannot see this limit (its cgroup namespace ends at its own
+# scope)
+dockerMax           = "32G"
+dockerSwapMax       = "8G"
+# Without swap, MemoryHigh can only drop page cache: anon and tmpfs stay, and
+# commands stall at the limit instead of being pushed out.
+swap                = "zram"
+zramMiB             = 16384

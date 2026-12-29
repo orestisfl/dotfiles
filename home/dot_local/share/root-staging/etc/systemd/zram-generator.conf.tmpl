@@ -1,0 +1,11 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ if eq (get . "swap") "zram" -}}
+# Managed by chezmoi: ~/.local/share/root-staging → /etc/systemd/zram-generator.conf
+# Rendered from .chezmoidata/cgroups.toml.
+#
+# Compressed swap in RAM, so that MemoryHigh and MemorySwapMax of agents.slice have somewhere to push anon and tmpfs
+# pages. Without swap, a slice at MemoryHigh can only drop page cache, and its commands stall instead.
+[zram0]
+zram-size = {{ .zramMiB }}
+compression-algorithm = zstd
+swap-priority = 100
+{{- end }}{{ end }}

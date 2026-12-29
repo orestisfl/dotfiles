@@ -1,0 +1,17 @@
+{{- with index .cgroups .chezmoi.hostname -}}
+# Rendered from .chezmoidata/cgroups.toml for {{ $.chezmoi.hostname }}.
+[Unit]
+Description=Commands run by coding agents
+
+[Slice]
+# Idle works against its siblings in user@.service only. Needs a scheduler that
+# honours cgroup cpu.idle.
+CPUWeight=idle
+MemoryHigh={{ .agentsHigh }}
+{{- if hasKey . "dockerMax" }}
+# Containers the agents start run in docker.slice, under its own cap.{{ end }}
+MemoryMax={{ .agentsMax }}
+# Files in /tmp count as memory and swap of this slice, even after they exit.
+MemorySwapMax={{ .agentsSwapMax }}
+TasksMax=16384
+{{- end }}

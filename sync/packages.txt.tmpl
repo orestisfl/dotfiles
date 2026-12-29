@@ -15,6 +15,15 @@ pkgfile
 pre-commit
 shfmt
 
+# Resource control: cgroups (.chezmoidata/cgroups.toml), not per-process renicing.
+# Removed only where nothing depends on them (cachyos-settings does); the service
+# is disabled everywhere (units.txt.tmpl).
+-ananicy-cpp
+-cachyos-ananicy-rules
+{{- with index .cgroups .chezmoi.hostname }}{{ if eq (get . "swap") "zram" }}
+zram-generator
+{{- end }}{{ end }}
+
 # Shell
 zsh
 zsh-autosuggestions

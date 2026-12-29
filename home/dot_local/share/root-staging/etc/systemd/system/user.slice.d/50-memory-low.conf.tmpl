@@ -1,0 +1,8 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ with get . "lowUser" -}}
+# Managed by chezmoi: ~/.local/share/root-staging → /etc/systemd/system/
+# Rendered from .chezmoidata/cgroups.toml.
+#
+# Memory that the agents cannot push out. Each level needs its own number: it protects at most what the level above has.
+[Slice]
+MemoryLow={{ . }}
+{{- end }}{{ end }}

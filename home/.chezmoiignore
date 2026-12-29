@@ -37,6 +37,16 @@ start-xephyr.sh
 **/__pycache__
 **/compile_commands.json
 
+{{- /* Resource limits. */}}
+{{- if not (hasKey .cgroups .chezmoi.hostname) }}
+.config/environment.d/50-agent-shell.conf
+.config/systemd/user/agents.slice.d
+.config/systemd/user/app-ghostty-surface-transient-.scope.d
+.config/systemd/user/session.slice.d/50-no-oomd-kill.conf
+.config/systemd/user/terminal.slice.d
+.local/bin/agent-shell
+{{- end }}
+
 {{- if not .elastic }}
 .config/firejail/zoom.local
 {{- end }}

@@ -1,0 +1,33 @@
+{{- with index .cgroups .chezmoi.hostname -}}
+#!/bin/sh
+# More memory for the agent commands while nobody uses the desktop. The CPUs need no mode: agents.slice is idle, so it has
+# all of them whenever nothing else wants them.
+# Usage: agents-turbo [on|off|status]   (no argument toggles; a reboot turns it off)
+
+slice=agents.slice
+# Where set-property --runtime writes its drop-ins (systemd-analyze --user unit-paths).
+control=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/systemd/user.control/$slice.d
+high={{ .turboHigh }}
+max={{ .turboMax }}
+
+# set-property --runtime writes these; "off" removes them.
+current() {
+  [ -e "$control/50-MemoryHigh.conf" ] && echo on || echo off
+}
+
+turn() {
+  case $1 in
+    on) systemctl --user set-property --runtime "$slice" MemoryHigh=$high MemoryMax=$max ;;
+    # Drop the runtime values instead of writing the defaults back: written back, they would outlast a change of the
+    # defaults in agents.slice until reboot.
+    off) rm -f "$control/50-MemoryHigh.conf" "$control/50-MemoryMax.conf" && systemctl --user daemon-reload ;;
+  esac && echo "turbo: $(current)"
+}
+
+case ${1:-toggle} in
+  on|off) turn "$1" ;;
+  status) current ;;
+  toggle) if [ "$(current)" = on ]; then turn off; else turn on; fi ;;
+  *) echo "usage: ${0##*/} [on|off|status]" >&2; exit 2 ;;
+esac
+{{- end }}

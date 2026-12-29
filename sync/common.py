@@ -36,11 +36,15 @@ class ReconcilePlan(Protocol):
 
 
 def render_manifest(path: Path) -> str:
-    """Render a manifest via `chezmoi execute-template --init`."""
+    """Render a manifest via `chezmoi execute-template`.
+
+    Not `--init`: that skips .chezmoidata/, and the manifests must see the same
+    data as the files `chezmoi apply` rendered (root-staging, units).
+    """
     if not shutil.which("chezmoi"):
         raise SystemExit("sync: chezmoi not on PATH; cannot render manifest")
     proc = subprocess.run(
-        ["chezmoi", "execute-template", "--init"],
+        ["chezmoi", "execute-template"],
         input=path.read_text(),
         capture_output=True,
         text=True,

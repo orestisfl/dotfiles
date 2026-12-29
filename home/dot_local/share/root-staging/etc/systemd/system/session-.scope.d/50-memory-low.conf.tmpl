@@ -1,0 +1,8 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ with get . "lowSessionScope" -}}
+# Managed by chezmoi: ~/.local/share/root-staging → /etc/systemd/system/
+# Rendered from .chezmoidata/cgroups.toml.
+#
+# Memory of the compositor (Xorg and i3, or sway) that the agents cannot push out.
+[Scope]
+MemoryLow={{ . }}
+{{- end }}{{ end }}

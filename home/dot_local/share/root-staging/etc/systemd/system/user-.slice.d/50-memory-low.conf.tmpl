@@ -1,0 +1,8 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ with get . "lowUser" -}}
+# Managed by chezmoi: ~/.local/share/root-staging → /etc/systemd/system/
+# Rendered from .chezmoidata/cgroups.toml.
+#
+# Every user-UID.slice. Memory that the agents cannot push out; it protects at most what user.slice has.
+[Slice]
+MemoryLow={{ . }}
+{{- end }}{{ end }}

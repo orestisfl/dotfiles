@@ -1,0 +1,53 @@
+#!/bin/sh
+# Shell for the coding agents' command tools: Claude Code (CLAUDE_CODE_SHELL, set in environment.d) and pi (shellPath).
+# Runs bash; named bash because Claude Code ignores shells whose path is not bash or zsh. A directory below
+# ~/.local/bin: not on PATH, and still there inside pi-box, which binds ~/.local/bin.
+#
+# Each agent process gets one scope in agents.slice, created by its first command. Each command (one shell process, and
+# everything it starts) gets a plain cgroup directory in that scope, not a session or unit of its own: systemd-oomd
+# kills leaf cgroups, so it kills the command, not the agent's other commands.
+echo 500 > /proc/self/oom_score_adj 2>/dev/null
+
+uid=$(id -u)
+run=${XDG_RUNTIME_DIR:-/run/user/$uid}
+agent=${CLAUDE_PID:-$PPID}
+unit=agent-$agent.scope
+scope=/sys/fs/cgroup/user.slice/user-$uid.slice/user@$uid.service/agents.slice/$unit
+
+# No mkdir -p: it would make the scope's own cgroup, which systemd then does not know.
+join() {
+  { [ -d "$scope/cmd-$$" ] || mkdir "$scope/cmd-$$"; } 2>/dev/null && { echo $$ > "$scope/cmd-$$/cgroup.procs"; } 2>/dev/null
+}
+
+# systemd removes a scope with no processes, so a keeper holds it between commands, until the agent exits.
+# OOMPolicy: otherwise systemd stops the whole scope when the kernel OOM-kills one process in it.
+# By default systemd-run expands ${VAR} and $$ in the command before sh sees it.
+# flock -o: the keeper must not inherit the lock. Timeouts: a stuck user manager must not hang every first command.
+create() {
+  flock -o -w 10 "$run/agent-shell.lock" timeout 10 \
+    systemd-run --user --scope --quiet --collect --expand-environment=no --unit="$unit" --slice=agents.slice \
+    --description="$(cat "/proc/$agent/comm" 2>/dev/null || echo agent) $agent" -p Delegate=yes -p OOMPolicy=continue -- \
+    /bin/sh -c '
+      mkdir "$1/keeper" && echo $$ > "$1/keeper/cgroup.procs" && echo "+memory +pids" > "$1/cgroup.subtree_control"
+      setsid tail --pid="$2" -s 10 -f /dev/null &
+    ' sh "$scope" "$agent" </dev/null >/dev/null 2>&1
+}
+
+# Only from inside user@.service, whose cgroups belong to the user: an agent started over ssh or on a tty sits in a
+# root-owned session scope and cannot move its commands. No bus in pi-box (nor /sys/fs/cgroup) either. There the
+# command just runs, without the limits.
+case $(cat /proc/self/cgroup 2>/dev/null) in
+  */user@$uid.service/*) managed=1 ;;
+  *) managed= ;;
+esac
+if [ -n "$managed" ] && [ -S "$run/bus" ]; then
+  if join || { create; join; }; then
+    # Only of dead shells: an empty cgroup can also belong to a command that is about to join it.
+    for dir in "$scope"/cmd-*; do
+      [ -d "/proc/${dir##*/cmd-}" ] || rmdir "$dir" 2>/dev/null
+    done
+  else
+    echo "agent-shell: cannot join $unit, running without the limits of agents.slice" >&2
+  fi
+fi
+exec /usr/bin/bash "$@"

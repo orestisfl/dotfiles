@@ -208,6 +208,13 @@ home/dot_config/systemd/user/*
 !home/dot_config/systemd/user/smart-audio-switcher.service.tmpl
 !home/dot_config/systemd/user/x11-session.target
 !home/dot_config/systemd/user/xsettingsd.service
+!home/dot_config/systemd/user/agents.slice.tmpl
+!home/dot_config/systemd/user/agents.slice.d/
+!home/dot_config/systemd/user/terminal.slice.tmpl
+!home/dot_config/systemd/user/terminal.slice.d/
+!home/dot_config/systemd/user/app.slice.d/
+!home/dot_config/systemd/user/session.slice.d/
+!home/dot_config/systemd/user/app-ghostty-surface-transient-.scope.d/
 
 # Private per-host backup scripts (see home/.chezmoitemplates/backup-script)
 /backup/*.sh

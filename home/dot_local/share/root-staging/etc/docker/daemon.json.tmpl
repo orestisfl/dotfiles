@@ -1,0 +1,5 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ if hasKey . "dockerMax" -}}
+{
+  "cgroup-parent": "docker.slice"
+}
+{{ end }}{{ end -}}

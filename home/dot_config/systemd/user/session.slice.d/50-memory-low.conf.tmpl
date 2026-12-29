@@ -1,0 +1,5 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ with get . "lowSessionSlice" -}}
+# dbus-broker, pipewire and the portals: losing their pages freezes the desktop. Works only while the parent slices set MemoryLow too.
+[Slice]
+MemoryLow={{ . }}
+{{- end }}{{ end }}

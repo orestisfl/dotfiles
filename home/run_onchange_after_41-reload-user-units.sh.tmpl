@@ -1,0 +1,12 @@
+{{- if hasKey .cgroups .chezmoi.hostname -}}
+#!/bin/sh
+# Re-run when a user unit or the budget changes: a daemon-reload re-applies the limits to running slices (open ghostty tabs
+# stay in app.slice until they are reopened).
+# data: {{ index .cgroups .chezmoi.hostname | toJson | sha256sum }}
+{{- range (glob (joinPath .chezmoi.sourceDir "dot_config/systemd/user/**/*")) }}
+{{- if not (stat .).isDir }}
+# unit: {{ include . | sha256sum }} {{ base . }}
+{{- end }}
+{{- end }}
+systemctl --user daemon-reload || exit 0
+{{- end }}

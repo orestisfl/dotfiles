@@ -1,0 +1,21 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ if hasKey . "dockerMax" -}}
+# Managed by chezmoi: ~/.local/share/root-staging → /etc/systemd/system/docker.slice
+# Rendered from .chezmoidata/cgroups.toml.
+#
+# Every container: /etc/docker/daemon.json sets cgroup-parent to this slice, so a container an agent starts does not
+# escape into system.slice.
+[Unit]
+Description=Docker containers
+
+[Slice]
+{{- with get . "dockerCPUWeight" }}
+# Competes with user.slice at the root, where the idle weight of agents.slice does not count.
+CPUWeight={{ . }}
+{{- end }}
+{{- with get . "dockerHigh" }}
+MemoryHigh={{ . }}
+{{- end }}
+MemoryMax={{ .dockerMax }}
+MemorySwapMax={{ .dockerSwapMax }}
+# systemd-oomd: see docker.slice.d/50-oomd.conf.
+{{- end }}{{ end }}

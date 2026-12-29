@@ -1,0 +1,16 @@
+{{- with index .cgroups .chezmoi.hostname -}}
+[Unit]
+Description=Ghostty terminal tabs and everything run in them
+
+[Slice]
+{{- with get . "terminalHigh" }}
+MemoryHigh={{ . }}
+{{- end }}
+MemoryMax={{ .terminalMax }}
+# MemoryMax only covers RAM. Without a swap cap a runaway process thrashes the
+# whole tab, instead of the kernel killing just the process.
+MemorySwapMax={{ .terminalSwapMax }}
+{{- with get . "lowTerminal" }}
+MemoryLow={{ . }}
+{{- end }}
+{{- end }}

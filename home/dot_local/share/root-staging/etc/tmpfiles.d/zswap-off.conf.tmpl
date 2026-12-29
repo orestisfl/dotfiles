@@ -1,0 +1,6 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ if eq (get . "swap") "zram" -}}
+# Managed by chezmoi: ~/.local/share/root-staging → /etc/tmpfiles.d/zswap-off.conf
+#
+# The kernel turns zswap on by default (CONFIG_ZSWAP_DEFAULT_ON). In front of zram it would compress each page twice.
+w- /sys/module/zswap/parameters/enabled - - - - N
+{{- end }}{{ end }}

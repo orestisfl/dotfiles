@@ -1,0 +1,8 @@
+{{- with index .cgroups .chezmoi.hostname }}{{ with get . "compositorCPUWeight" -}}
+# Managed by chezmoi: ~/.local/share/root-staging → /etc/systemd/system/
+#
+# The compositor (Xorg and i3, or sway) is here and not in user@.service: the idle weight of agents.slice does not work
+# against it.
+[Scope]
+CPUWeight={{ . }}
+{{- end }}{{ end }}

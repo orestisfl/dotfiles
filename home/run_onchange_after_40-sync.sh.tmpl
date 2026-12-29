@@ -10,6 +10,7 @@
 # etc:       {{ include . | sha256sum }} {{ base . }}
 {{- end }}
 {{- end }}
+# data:      {{ index .cgroups .chezmoi.hostname | toJson | sha256sum }} cgroups
 set -euo pipefail
 
 # Single entry point: plans packages + etc + units + defaults for this host

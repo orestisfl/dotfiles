@@ -5,7 +5,6 @@
 #   -unit  / -unit:user  ensure disabled
 #   # ...                comment
 
-+ananicy-cpp.service
 +fstrim.timer                      # weekly SSD TRIM
 +lm_sensors.service                # no-op until sensors-detect is run
 +paccache.timer                    # trims /var/cache/pacman
@@ -14,6 +13,7 @@
 +systemd-resolved.service          # caching DNS; NM integrates automatically
 +systemd-timesyncd.service
 -avahi-daemon.service
+-ananicy-cpp.service              # cgroups instead; cachyos-settings keeps the package on some hosts
 
 -bluetooth.service                 # on-demand: btusb blacklist + bluetooth.service drop-in
 -bluetooth-rfkill-block.service    # superseded by btusb blacklist + drop-in
@@ -39,6 +39,10 @@
 
 {{ if .xorg -}}
 +xsettingsd.service:user           # XSettings: GTK theme for X11 apps
+{{- end }}
+
+{{ if hasKey .cgroups .chezmoi.hostname -}}
++systemd-oomd.service              # kills runaway agent commands (.chezmoidata/cgroups.toml)
 {{- end }}
 
 {{ if .elastic -}}
