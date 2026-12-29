@@ -48,9 +48,10 @@ unset _c _f _stale
 
 {{- if .xorg }}
 # xorg hosts: auto-start X on the primary tty.
-[[ -z $DISPLAY && -z $WAYLAND_DISPLAY && $XDG_VTNR -eq 1 && -z "$TMUX" ]] && exec startx
+if [[ -z $DISPLAY && -z $WAYLAND_DISPLAY && $XDG_VTNR -eq 1 && -z "$TMUX" ]]; then
+    exec startx
+fi
 {{- else }}
 # wayland hosts rely on a login manager (ly) on another tty; bare TTY logins
 # stay text. Promote manually with `exec sway` or `exec startx`.
 {{- end }}
-export TERM=linux
